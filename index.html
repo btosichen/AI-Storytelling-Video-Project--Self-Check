@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 故事影音創作｜自我檢核 Self-Check</title>
+<style>
+  :root{--pink:#FF6B6B;--orange:#FF9F1C;--yellow:#FFE66D;--teal:#2EC4B6;--blue:#4D96FF;--purple:#9B5DE5;--ink:#2D3047;--soft:#6B6F80}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);
+       background:linear-gradient(135deg,#FFF5E1 0%,#E8F7FF 50%,#FDEBFF 100%);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  .hero{background:linear-gradient(120deg,var(--orange),var(--pink) 45%,var(--purple));color:#fff;border-radius:24px;
+        padding:26px 24px;box-shadow:0 10px 24px rgba(255,107,107,.3);position:relative;overflow:hidden}
+  .hero:after{content:"🎬🎵🎨✨";position:absolute;right:16px;bottom:8px;font-size:34px;opacity:.35}
+  .hero h1{margin:0 0 4px;font-size:26px}
+  .hero p{margin:2px 0;opacity:.95}
+  .en{color:var(--soft);font-size:.88em;display:block;margin-top:2px}
+  .hero .en{color:#fff;opacity:.9}
+  .card{background:#fff;border-radius:20px;padding:20px;margin-top:18px;box-shadow:0 6px 16px rgba(45,48,71,.08);border-top:8px solid var(--c,var(--teal))}
+  .card h2{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--c,var(--teal));color:#fff;border-radius:999px;padding:2px 12px;font-size:14px}
+  .info{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+  @media(max-width:600px){.info{grid-template-columns:1fr 1fr}.info .full{grid-column:1/-1}}
+  label.f{font-weight:700;font-size:14px}
+  input[type=text],textarea{width:100%;padding:10px 12px;border:2px solid #E3E6F0;border-radius:12px;font-size:16px;margin-top:4px;font-family:inherit}
+  input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+  .item{padding:12px 0;border-bottom:2px dashed #F0F1F6}
+  .item:last-child{border-bottom:none}
+  .q{font-weight:600}
+  .q .num{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--c,var(--teal));color:#fff;font-size:13px;margin-right:6px}
+  .rates{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .rate{flex:1 1 120px;border:2px solid #E3E6F0;background:#FAFBFF;border-radius:14px;padding:6px 8px;cursor:pointer;text-align:center;font-size:14px;transition:.15s;user-select:none}
+  .rate small{display:block;color:var(--soft);font-size:11px}
+  .rate:hover{transform:translateY(-2px);border-color:var(--c,var(--teal))}
+  .rate.on{background:var(--c,var(--teal));border-color:var(--c,var(--teal));color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+  .rate.on small{color:#fff}
+  .yn{display:flex;gap:8px;margin-top:8px}
+  .yn .rate{flex:0 1 160px}
+  .missing{background:#FFF0F0;border-radius:12px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .legend span{background:rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:13px}
+  .progress{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:0 0 16px 16px;padding:10px 14px;margin:0 -4px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+  .bar{height:12px;background:#EEF0F7;border-radius:999px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple));transition:width .3s}
+  .ptxt{font-size:13px;color:var(--soft);margin-bottom:4px}
+  .btn{display:inline-block;border:none;border-radius:999px;padding:14px 30px;font-size:18px;font-weight:700;cursor:pointer;color:#fff;
+       background:linear-gradient(90deg,var(--pink),var(--orange));box-shadow:0 6px 14px rgba(255,107,107,.35);transition:.15s;font-family:inherit}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.alt{background:linear-gradient(90deg,var(--teal),var(--blue));box-shadow:0 6px 14px rgba(77,150,255,.35)}
+  .center{text-align:center;margin-top:24px}
+  .msg{color:#E63946;font-weight:700;margin-top:10px}
+  /* 結果頁 Result */
+  .total{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .ring{--p:0;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;
+        background:conic-gradient(var(--pink) calc(var(--p)*1%),#EEF0F7 0)}
+  .ring div{width:116px;height:116px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+  .ring b{font-size:32px;color:var(--pink)}
+  .srow{margin:12px 0}
+  .srow .top{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+  .srow .bar{height:16px}
+  .srow .bar>i{background:var(--c)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border-radius:12px;padding:8px 12px;font-size:14px;flex:1 1 240px}
+  .ok{background:#E6FAF6;color:#137C6F}
+  .no{background:#FFF0F0;color:#C0392B}
+  .todo li{margin:6px 0}
+  .stamp{font-size:13px;color:var(--soft)}
+  .hidden{display:none}
+  @media print{.noprint{display:none}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>🌟 AI 故事影音創作｜第一次自我檢核</h1>
+    <p><span class="en">AI Storytelling Video Project – Self-Check #1</span></p>
+    <p style="margin-top:10px">高一海外攬材班｜誠實檢視自己的作品，找出下一步可以進步的地方！</p>
+    <p><span class="en">Check your work honestly and find your next step to improve!</span></p>
+    <div class="legend">
+      <span>🌟 4 做到了 Got it!</span><span>👍 3 大致做到 Mostly</span><span>🙂 2 部分做到 Partly</span><span>🌱 1 尚未做到 Not yet</span>
+    </div>
+  </div>
+
+  <!-- 檢核表 Form -->
+  <div id="formView">
+    <div class="progress noprint">
+      <div class="ptxt" id="ptxt">完成進度 Progress：0%</div>
+      <div class="bar"><i id="pbar"></i></div>
+    </div>
+
+    <div class="card" style="--c:var(--blue)">
+      <h2>🙋 學生資料 <span class="en" style="display:inline">Student Info</span></h2>
+      <div class="info">
+        <div><label class="f">班級 Class</label><input type="text" id="className" placeholder="例 e.g. 101"></div>
+        <div><label class="f">座號 Seat No.</label><input type="text" id="seat" placeholder="例 e.g. 07"></div>
+        <div class="full"><label class="f">姓名 Name</label><input type="text" id="name" placeholder="你的名字 Your name"></div>
+      </div>
+    </div>
+
+    <div id="loading" class="card center">⏳ 載入中… Loading…</div>
+    <div id="rubricArea"></div>
+
+    <div class="card" style="--c:var(--yellow)">
+      <h2>💭 我的反思與下一步 <span class="en" style="display:inline">My Reflection & Next Step</span></h2>
+      <span class="en">（選填 Optional）我接下來最想改進的地方是…… The part I want to improve next is…</span>
+      <textarea id="reflection" rows="3"></textarea>
+    </div>
+
+    <div class="center noprint">
+      <button class="btn" id="submitBtn" onclick="submitForm()">🚀 送出檢核 Submit</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+  <!-- 結果總表 Result -->
+  <div id="resultView" class="hidden"></div>
+</div>
+
+<script>
+var R, MAX, answers = {basics:[], consistency:[], scores:[]};
+var LEVELS = [
+  {v:4, e:'🌟', zh:'做到了', en:'Got it!'},
+  {v:3, e:'👍', zh:'大致做到', en:'Mostly'},
+  {v:2, e:'🙂', zh:'部分做到', en:'Partly'},
+  {v:1, e:'🌱', zh:'尚未做到', en:'Not yet'}
+];
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+// ===== 設定：貼上 GAS 部署後的「網頁應用程式網址」(結尾為 /exec) =====
+var GAS_URL = 'PASTE_YOUR_GAS_WEB_APP_URL_HERE';
+
+function api(method, body){
+  var opt = method === 'POST'
+    ? {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), redirect:'follow'}
+    : {method:'GET', redirect:'follow'};
+  return fetch(GAS_URL + (method === 'GET' ? '?action=rubric' : ''), opt)
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || 'Server error'); return j.data; });
+}
+
+if (!/^https:\/\/script\.google\.com\//.test(GAS_URL)){
+  document.getElementById('loading').innerHTML = '⚙️ 老師請先在 index.html 設定 GAS_URL。<span class="en">Teacher: please set GAS_URL in index.html first.</span>';
+} else {
+  api('GET').then(function(d){
+    R = d.rubric; MAX = d.maxLevel;
+    R.sections.forEach(function(s){ answers.scores.push(new Array(s.items.length).fill(null)); });
+    answers.basics = new Array(R.basics.length).fill(null);
+    answers.consistency = new Array(R.consistency.length).fill(null);
+    render();
+  }).catch(function(e){
+    document.getElementById('loading').innerHTML = '😢 載入失敗，請重新整理 Failed to load, please refresh.<span class="en">' + esc(e.message) + '</span>';
+  });
+}
+
+function rateButtons(group, si, ii){
+  return '<div class="rates">' + LEVELS.map(function(l){
+    return '<div class="rate" data-g="'+group+'" data-s="'+si+'" data-i="'+ii+'" data-v="'+l.v+'" onclick="pick(this)">'
+      + l.e + ' ' + l.v + ' ' + l.zh + '<small>' + l.en + '</small></div>';
+  }).join('') + '</div>';
+}
+
+function render(){
+  var h = '';
+  // 基本要求
+  h += '<div class="card" style="--c:var(--teal)"><h2>📌 作品基本要求 <span class="badge">必備 Required</span></h2>'
+     + '<span class="en">Project Requirements</span>';
+  R.basics.forEach(function(b, i){
+    h += '<div class="item" id="q-basics-0-'+i+'"><div class="q"><span class="num">✓</span>'+esc(b.zh)+'<span class="en">'+esc(b.en)+'</span></div>'
+       + '<div class="yn">'
+       + '<div class="rate" data-g="basics" data-s="0" data-i="'+i+'" data-v="yes" onclick="pick(this)">✅ 是 Yes</div>'
+       + '<div class="rate" data-g="basics" data-s="0" data-i="'+i+'" data-v="no" onclick="pick(this)">⏳ 還沒 Not yet</div>'
+       + '</div></div>';
+  });
+  h += '</div>';
+  // 一致性
+  h += '<div class="card" style="--c:var(--orange)"><h2>⭐ 重要：作品前後一致性 <span class="badge">核心 Key</span></h2>'
+     + '<span class="en">Important: Story and Media Consistency — 所有內容皆以 My Story 為核心 All parts develop from My Story.</span>';
+  R.consistency.forEach(function(c, i){
+    h += '<div class="item" id="q-consistency-0-'+i+'"><div class="q"><span class="num">★</span>'+esc(c.zh)+'<span class="en">'+esc(c.en)+'</span></div>'
+       + rateButtons('consistency', 0, i) + '</div>';
+  });
+  h += '</div>';
+  // 五大項
+  R.sections.forEach(function(s, si){
+    h += '<div class="card" style="--c:'+s.color+'"><h2>'+s.icon+' '+(si+1)+'. '+esc(s.zh)+' <span class="badge">'+s.weight+'%</span></h2>'
+       + '<span class="en">'+esc(s.en)+'</span>';
+    s.items.forEach(function(it, ii){
+      h += '<div class="item" id="q-scores-'+si+'-'+ii+'"><div class="q"><span class="num">'+(ii+1)+'</span>'+esc(it.zh)+'<span class="en">'+esc(it.en)+'</span></div>'
+         + rateButtons('scores', si, ii) + '</div>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('rubricArea').innerHTML = h;
+  updateProgress();
+}
+
+function pick(el){
+  var g = el.dataset.g, si = +el.dataset.s, ii = +el.dataset.i, v = el.dataset.v;
+  if (g === 'basics') answers.basics[ii] = (v === 'yes');
+  else if (g === 'consistency') answers.consistency[ii] = +v;
+  else answers.scores[si][ii] = +v;
+  var box = el.parentNode;
+  box.querySelectorAll('.rate').forEach(function(x){ x.classList.remove('on'); });
+  el.classList.add('on');
+  box.parentNode.classList.remove('missing');
+  updateProgress();
+}
+
+function allSlots(){
+  var list = [];
+  answers.basics.forEach(function(v,i){ list.push({id:'q-basics-0-'+i, v:v}); });
+  answers.consistency.forEach(function(v,i){ list.push({id:'q-consistency-0-'+i, v:v}); });
+  answers.scores.forEach(function(arr,si){ arr.forEach(function(v,ii){ list.push({id:'q-scores-'+si+'-'+ii, v:v}); }); });
+  return list;
+}
+function updateProgress(){
+  var l = allSlots(), done = l.filter(function(x){ return x.v !== null; }).length;
+  var p = l.length ? Math.round(done / l.length * 100) : 0;
+  document.getElementById('pbar').style.width = p + '%';
+  document.getElementById('ptxt').textContent = '完成進度 Progress：' + p + '%（' + done + ' / ' + l.length + '）';
+}
+
+function submitForm(){
+  var msg = document.getElementById('msg');
+  var info = {className: val('className'), seat: val('seat'), name: val('name')};
+  if (!info.className || !info.seat || !info.name){
+    msg.textContent = '⚠️ 請填寫班級、座號與姓名 Please fill in class, seat number, and name.';
+    document.getElementById('className').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  var miss = allSlots().filter(function(x){ return x.v === null; });
+  if (miss.length){
+    miss.forEach(function(x){ document.getElementById(x.id).classList.add('missing'); });
+    msg.textContent = '⚠️ 還有 ' + miss.length + ' 題未完成 ' + miss.length + ' item(s) left.';
+    document.getElementById(miss[0].id).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  msg.textContent = '';
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '⏳ 送出中… Submitting…';
+  api('POST', {
+    className: info.className, seat: info.seat, name: info.name,
+    basics: answers.basics, consistency: answers.consistency, scores: answers.scores,
+    reflection: val('reflection')
+  }).then(showResult).catch(function(e){
+    btn.disabled = false; btn.textContent = '🚀 送出檢核 Submit';
+    msg.textContent = '😢 送出失敗，請再試一次 Submit failed, please try again：' + e.message;
+  });
+}
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function showResult(r){
+  var cheer = r.percent >= 85 ? '🎉 太棒了！Excellent work!' : r.percent >= 70 ? '💪 很不錯，再加把勁！Great job, keep going!' :
+              r.percent >= 50 ? '🌈 有進步空間，一起加油！Room to grow — you can do it!' : '🌱 先從下方的改進清單開始吧！Start with the to-do list below!';
+  var h = '<div class="card" style="--c:var(--pink)">'
+    + '<h2>📊 我的檢核結果總表 <span class="en" style="display:inline">My Self-Check Summary</span></h2>'
+    + '<div class="stamp">' + esc(r.student.className) + ' 班 Class｜' + esc(r.student.seat) + ' 號 No.｜' + esc(r.student.name) + '｜' + esc(r.time) + '</div>'
+    + '<div class="total" style="margin-top:12px"><div class="ring" style="--p:' + r.percent + '"><div><div><b>' + r.total + '</b><br>/ ' + r.fullWeight + '</div></div></div>'
+    + '<div><div style="font-size:22px;font-weight:800">' + cheer + '</div>'
+    + '<div>加權總分 Weighted total：<b>' + r.total + ' / ' + r.fullWeight + '</b>（達成率 ' + r.percent + '%）</div>'
+    + '<span class="en">本次檢核五大項共 ' + r.fullWeight + '%，另 20% 為影片剪輯（尚未進行）。This check covers ' + r.fullWeight + '%; the other 20% (video editing) comes later.</span></div></div></div>';
+
+  // 基本要求與一致性
+  h += '<div class="card" style="--c:var(--teal)"><h2>📌 基本要求 & ⭐ 一致性 <span class="en" style="display:inline">Requirements & Consistency</span></h2><div class="chips">';
+  R.basics.forEach(function(b, i){
+    h += '<div class="chip ' + (r.basics[i] ? 'ok' : 'no') + '">' + (r.basics[i] ? '✅ ' : '⏳ ') + esc(b.zh) + '<span class="en">' + esc(b.en) + '</span></div>';
+  });
+  R.consistency.forEach(function(c, i){
+    var lv = r.consistency[i], L = LEVELS[MAX - lv];
+    h += '<div class="chip ' + (lv >= 3 ? 'ok' : 'no') + '">' + L.e + ' ' + lv + ' ' + L.zh + ' ' + L.en + '｜' + esc(c.zh) + '</div>';
+  });
+  h += '</div></div>';
+
+  // 五大項分數
+  h += '<div class="card" style="--c:var(--blue)"><h2>🏆 五大項得分 <span class="en" style="display:inline">Section Scores</span></h2>';
+  r.sections.forEach(function(s){
+    var pct = Math.round(s.score / s.weight * 100);
+    h += '<div class="srow" style="--c:' + s.color + '"><div class="top"><span>' + s.icon + ' ' + esc(s.zh) + ' <span class="en" style="display:inline">' + esc(s.en) + '</span></span>'
+       + '<span>' + s.score + ' / ' + s.weight + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  h += '</div>';
+
+  // 需要加強
+  var todo = [];
+  R.basics.forEach(function(b, i){ if (!r.basics[i]) todo.push('📌 ' + esc(b.zh) + '<span class="en">' + esc(b.en) + '</span>'); });
+  R.consistency.forEach(function(c, i){ if (r.consistency[i] <= 2) todo.push('⭐ ' + esc(c.zh) + '<span class="en">' + esc(c.en) + '</span>'); });
+  R.sections.forEach(function(s, si){
+    s.items.forEach(function(it, ii){ if (r.sections[si].levels[ii] <= 2) todo.push(s.icon + ' ' + esc(it.zh) + '<span class="en">' + esc(it.en) + '</span>'); });
+  });
+  h += '<div class="card" style="--c:var(--orange)"><h2>🛠️ 我要加強的地方 <span class="en" style="display:inline">Things to Improve</span></h2>';
+  h += todo.length ? '<span class="en">以下為自評 1～2 分（或尚未達成）的項目 Items rated 1–2 or not yet met</span><ul class="todo">' + todo.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>'
+                   : '<p>🎊 全部項目都達到 3 分以上，繼續保持！All items are 3 or above — keep it up!</p>';
+  h += '</div>';
+
+  if (r.reflection){
+    h += '<div class="card" style="--c:var(--yellow)"><h2>💭 我的反思與下一步 <span class="en" style="display:inline">My Reflection</span></h2><p>' + esc(r.reflection).replace(/\n/g, '<br>') + '</p></div>';
+  }
+  h += '<div class="center noprint"><button class="btn alt" onclick="window.print()">🖨️ 列印／存成 PDF Print</button> '
+     + '<button class="btn" onclick="location.reload()">🔁 重新填寫 Start Over</button></div>'
+     + '<p class="center stamp">✅ 已記錄到老師的試算表 Your result has been saved.</p>';
+
+  document.getElementById('formView').classList.add('hidden');
+  var rv = document.getElementById('resultView');
+  rv.innerHTML = h; rv.classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
