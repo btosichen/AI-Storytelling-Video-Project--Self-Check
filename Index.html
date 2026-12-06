@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<style>
+:root{color-scheme:light;font-family:system-ui,"Noto Sans TC",sans-serif;color:#23354c;background:#f5faff;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}main{max-width:920px;margin:auto;padding:24px 16px 60px}
+header,.card{border:1px solid #cdddeb;border-radius:22px;padding:clamp(16px,4vw,32px);margin-bottom:16px;background:#fff}
+header{background:linear-gradient(115deg,#dceeff,#e4f9e9 65%,#fff1d6)}h1{font-size:clamp(1.55rem,5vw,2.45rem);margin:8px 0}h2,h3,p{margin:0 0 .6em}
+.en{display:block;font-weight:400;font-size:.88em;color:#435872}label{font-weight:650}button,input,textarea{font:inherit}
+input:not([type=radio]),textarea{display:block;width:100%;border:1px solid #8ca4bd;border-radius:11px;background:#fff;padding:10px;color:inherit}
+textarea{resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:1px solid #7eadd0;background:#d9edff;color:#17446c;border-radius:12px;padding:9px 15px;font-weight:750;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}button:hover:enabled{background:#c6e4fa}
+:focus-visible{outline:3px solid #286cbe;outline-offset:3px}.tools,.choices{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sticky{position:sticky;top:0;z-index:1;background:#f5faff;padding:8px 2px 10px}progress{width:100%;height:12px;accent-color:#267b7a}
+section.card{border-top:8px solid var(--accent,#9ed8d1);scroll-margin-top:85px}
+fieldset{min-width:0;border:0;border-top:1px solid #dce7f0;padding:12px 0;margin:10px 0 0}legend{padding:0 8px 0 0;font-weight:680;max-width:100%}
+.choices label{display:inline-flex;gap:5px;align-items:center;border:1px solid #b5c8db;border-radius:10px;background:#fff;padding:7px 8px;cursor:pointer;font-size:.88rem}
+.choices label:has(input:checked){background:#def6e8;border-color:#307a60}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stat{background:#e6f5f1;border-radius:12px;padding:10px;text-align:center}
+.stat:nth-child(2){background:#fff0d6}.stat:nth-child(3){background:#f9e7ee}.stat strong{display:block;font-size:1.4rem}
+details{margin:10px 0;background:#f3f8fd;border-radius:10px;padding:12px}summary{cursor:pointer;font-weight:700}
+li{margin:8px 0}.badge{font-weight:700}#message{color:#8c2550;white-space:pre-wrap}.spacer{margin-top:14px}
+[hidden]{display:none!important}@media(max-width:520px){.grid{grid-template-columns:1fr}}@media print{body{background:white}header,#lookup,#form,.no-print,#message{display:none!important}.card{border:0;padding:0}main{padding:0}}
+</style>
+</head>
+<body>
+<main id="entry">
+  <header>
+    <h1>AI 故事影音創作<span class="en" lang="en">AI Storytelling Video Project</span></h1>
+    <p><a id="gasLink" href="https://script.google.com/macros/s/AKfycbwlUWWWqSo8O85phzeSIUqbbDbExpkzOYWK9pLROZs4rCgb3zhxUdttu9sezqRbrVYk/exec">開啟第一次自我檢核 / Open Self-Check 1</a></p>
+  </header>
+</main>
+<main id="app" hidden>
+<header>
+  <p>高一海外攬材班 <span lang="en">· Grade 10</span></p>
+  <h1>AI 故事影音創作<span class="en" lang="en">AI Storytelling Video Project</span></h1>
+  <p><strong>第一次自我檢核 <span lang="en">· Self-Check 1</span></strong></p>
+  <p>對照目前版本作答，找出下一步要改的地方。<span class="en" lang="en">Check your current draft and decide what to improve next.</span></p>
+</header>
+<details id="lookup">
+  <summary>用查詢碼開啟已提交的結果 <span class="en" lang="en">Open a saved result with a receipt code</span></summary>
+  <form id="lookupForm" class="spacer">
+    <label for="lookupKey">查詢碼 <span lang="en">/ Receipt code</span></label>
+    <input id="lookupKey" required maxlength="36" autocapitalize="off" spellcheck="false">
+    <button class="spacer" type="submit">查詢 / Look up</button>
+  </form>
+</details>
+<p id="message" role="alert"></p>
+<form id="form">
+  <div class="sticky"><span id="progressText"></span><progress id="progress" value="0" aria-labelledby="progressText"></progress></div>
+  <div class="card">
+    <h2>作品資料 <span class="en" lang="en">Project details</span></h2>
+    <div class="grid">
+      <label>班級 / Class<input name="group" required maxlength="30"></label>
+      <label>座號或學號 / Student ID<input name="student" required maxlength="30"></label>
+      <label>姓名 / Name<input name="name" required maxlength="70"></label>
+      <label>作品名稱 / Project title<input name="title" required maxlength="100"></label>
+    </div>
+    <p class="spacer">每個評分面向只選一個狀態。尚未製作可選「待完成」，做了但需要修改可選「待調整」。<span class="en" lang="en">Choose one status for each rubric category. Use “To do” for unfinished work and “Needs revision” for work that needs changes.</span></p>
+  </div>
+  <div id="sections"></div>
+  <div class="card">
+    <button class="spacer" type="submit">儲存並查看個人總表 / Save and view my results</button>
+    <p id="saveStatus" class="spacer" role="status"></p>
+  </div>
+</form>
+<section id="result" class="card" hidden aria-labelledby="resultTitle">
+  <h2 id="resultTitle" tabindex="-1">我的檢核總表<span class="en" lang="en">My self-check results</span></h2>
+  <div id="resultData"></div>
+  <div class="tools spacer no-print">
+    <button id="print" type="button">列印或存成 PDF / Print or save as PDF</button>
+    <button id="back" type="button">返回檢核表 / Back to checklist</button>
+  </div>
+</section>
+</main>
+<script type="application/json" id="appConfig"><?!= config ?></script>
+<script>
+(function () {
+const rawConfig = document.querySelector('#appConfig').textContent.trim();
+if (!rawConfig.startsWith('{')) {
+  window.location.replace(document.querySelector('#gasLink').href);
+  return;
+}
+const {rubric, status} = JSON.parse(rawConfig);
+document.querySelector('#entry').hidden = true;
+document.querySelector('#app').hidden = false;
+const items = rubric.flatMap(section => section.items);
+const form = document.querySelector('#form');
+const lookupForm = document.querySelector('#lookupForm');
+const message = document.querySelector('#message');
+const result = document.querySelector('#result');
+const colors = ['#9ed8d1','#acd5f7','#f3c38f','#e9b4d2','#c7baf1','#afda97'];
+let pendingKey = null;
+let busy = false;
+
+function el(tag, content, parent, className) {
+  const node = document.createElement(tag);
+  if (content !== null) node.textContent = content;
+  if (className) node.className = className;
+  if (parent) parent.append(node);
+  return node;
+}
+
+function bilingual(parent, zh, en) {
+  parent.append(document.createTextNode(zh));
+  el('span', en, parent, 'en').lang = 'en';
+}
+
+rubric.forEach((section, index) => {
+  const card = el('section', null, document.querySelector('#sections'), 'card');
+  card.style.setProperty('--accent', colors[index]);
+  const weight = section.weight ? '（' + section.weight + '%）' : '';
+  bilingual(el('h2', null, card), section.zh + weight, section.en);
+  section.items.forEach(item => {
+    const fieldset = el('fieldset', null, card);
+    bilingual(el('legend', null, fieldset), item.zh, item.en);
+    const options = el('div', null, fieldset, 'choices');
+    status.forEach((text, value) => {
+      const label = el('label', null, options);
+      const input = el('input', null, label);
+      Object.assign(input, {type:'radio', name:item.id, value:String(value), required:true});
+      label.append(document.createTextNode(text));
+    });
+  });
+});
+
+function updateProgress() {
+  const answered = form.querySelectorAll('input[type=radio]:checked').length;
+  const progress = document.querySelector('#progress');
+  progress.max = items.length;
+  progress.value = answered;
+  document.querySelector('#progressText').textContent =
+    '作答進度 / Progress  ' + answered + ' / ' + items.length;
+}
+updateProgress();
+form.addEventListener('change', updateProgress);
+
+function run(method, argument, onSuccess, onFailure) {
+  if (busy) return;
+  busy = true;
+  message.textContent = '';
+  document.querySelectorAll('button[type=submit]').forEach(button => button.disabled = true);
+  const finish = () => {
+    busy = false;
+    document.querySelectorAll('button[type=submit]').forEach(button => button.disabled = false);
+    document.querySelector('#saveStatus').textContent = '';
+  };
+  const fail = error => {
+    finish();
+    onFailure(error);
+  };
+  try {
+    google.script.run.withSuccessHandler(data => {
+      finish();
+      onSuccess(data);
+    }).withFailureHandler(fail)[method](argument);
+  } catch (error) {
+    fail(error);
+  }
+}
+
+function showResult(data) {
+  const container = document.querySelector('#resultData');
+  container.replaceChildren();
+  el('p', data.fields.slice(0, 4).join(' · '), container);
+  el('p', '提交時間 / Submitted at (UTC+8)  ' + data.stamp, container);
+  const stats = el('div', null, container, 'stats');
+  [2,1,0].forEach(value => {
+    const stat = el('div', null, stats, 'stat');
+    el('strong', String(data.answers.filter(answer => answer === value).length), stat);
+    el('span', status[value], stat);
+  });
+  const list = el('ul', null, container);
+  rubric.forEach((section, index) => {
+    const li = el('li', null, list);
+    el('div', status[data.answers[index]], li, 'badge');
+    bilingual(el('div', null, li), section.zh, section.en);
+  });
+  const receipt = el('div', null, container, 'no-print spacer');
+  const label = el('label', null, receipt);
+  bilingual(label, '請私下保存查詢碼，日後可重開這筆結果。', 'Keep this code private. You can use it to reopen this result.');
+  const code = el('input', null, label);
+  Object.assign(code, {readOnly:true, value:data.key});
+  code.addEventListener('focus', () => code.select());
+  document.querySelector('#lookupKey').value = data.key;
+  form.hidden = true;
+  result.hidden = false;
+  document.querySelector('#resultTitle').focus();
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (busy) return;
+  if (!pendingKey) pendingKey = crypto.randomUUID();
+  const fields = Object.fromEntries(new FormData(form));
+  const answers = Object.fromEntries(items.map(item => [item.id, Number(fields[item.id])]));
+  const payload = {key:pendingKey, group:fields.group, student:fields.student, name:fields.name,
+    title:fields.title, answers};
+  document.querySelector('#saveStatus').textContent = '儲存中… / Saving…';
+  run('submitCheck', payload, data => {
+    pendingKey = null;
+    form.reset();
+    updateProgress();
+    showResult(data);
+  }, error => {
+    const code = payload.key;
+    document.querySelector('#lookupKey').value = code;
+    message.textContent = '未能確認儲存，請重試或用查詢碼確認。 / Save could not be confirmed. Retry or look up this receipt.\n' +
+      code + '\n' + error.message;
+    message.scrollIntoView({block:'center'});
+  });
+});
+
+lookupForm.addEventListener('submit', event => {
+  event.preventDefault();
+  run('lookupCheck', document.querySelector('#lookupKey').value, showResult,
+    error => {message.textContent = error.message;});
+});
+document.querySelector('#back').addEventListener('click', () => {
+  result.hidden = true;
+  form.hidden = false;
+  message.textContent = '';
+  window.scrollTo(0, 0);
+});
+document.querySelector('#print').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>
