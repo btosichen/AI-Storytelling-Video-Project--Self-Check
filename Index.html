@@ -80,7 +80,7 @@ li{margin:8px 0}.badge{font-weight:700}#message{color:#8c2550;white-space:pre-wr
 (function () {
 const rawConfig = document.querySelector('#appConfig').textContent.trim();
 if (!rawConfig.startsWith('{')) {
-  window.location.replace(document.querySelector('#gasLink').href);
+  window.location.replace(document.querySelector('https://script.google.com/macros/s/AKfycbwlUWWWqSo8O85phzeSIUqbbDbExpkzOYWK9pLROZs4rCgb3zhxUdttu9sezqRbrVYk/exec').href);
   return;
 }
 const {rubric, status} = JSON.parse(rawConfig);
